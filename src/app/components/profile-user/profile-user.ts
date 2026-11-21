@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component,signal } from '@angular/core';
 
 @Component({
   selector: 'app-profile-user',
@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   templateUrl: './profile-user.html',
   styleUrl: './profile-user.css',
 })
-export class ProfileUser {}
+export class ProfileUser {
+   user = signal({ name: 'mariem', email: 'mariem@esprit.tn' });
+}
