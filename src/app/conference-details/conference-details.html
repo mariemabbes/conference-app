@@ -1,0 +1,31 @@
+@if (c(); as conf) {
+  @let remaining = conf.maxParticipants - conf.nbParticipants;
+
+  <div class="details-card">
+    <div class="icon">🎤</div>
+    <div class="content">
+      <h2>Détail de la conférence</h2>
+      <span class="selection-badge">Conférence sélectionnée depuis la liste.</span>
+
+      <div class="details-info">
+        <p><strong>Titre :</strong> {{ conf.title }}</p>
+        <p><strong>Description :</strong> {{ conf.description }}</p>
+        <p><strong>Lieu :</strong> {{ conf.place }}</p>
+        <p><strong>Date :</strong> {{ conf.date | date: 'yyyy-MM-dd' }}</p>
+        <p><strong>Places disponibles :</strong> {{ remaining }}</p>
+      </div>
+
+      <button
+        class="btn-participate"
+        [disabled]="remaining === 0 || isBooked()"
+        (click)="participation.emit(conf)">
+        @if (isBooked()) { Déjà inscrit } @else { Participer }
+      </button>
+      <button
+        class="btn-inscrire"
+        [routerLink]="['/conference-list', 'inscription', conf.id]">
+        S'inscrire
+      </button>
+    </div>
+  </div>
+}

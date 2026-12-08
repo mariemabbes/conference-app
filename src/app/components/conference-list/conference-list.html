@@ -15,7 +15,7 @@
 
   <div class="grid">
     @for (c of filtered(); track c.id) {
-      <div class="conf">
+      <div class="conf" [class.selected]="c.id === selectedId()" (click)="getconf(c)">
         <h3>{{ c.title | uppercase }}</h3>
         <p><strong>Date :</strong> {{ c.date | date: 'dd/MM/yyyy' }}</p>
         <p><strong>Lieu :</strong> {{ c.place }}</p>
@@ -25,13 +25,19 @@
           [class.btn-green]="remaining(c) >= 10"
           [class.btn-orange]="remaining(c) > 0 && remaining(c) < 10"
           [class.btn-red]="remaining(c) === 0"
-          [disabled]="remaining(c) === 0"
-          (click)="register(c)">
-          S'inscrire
+          [disabled]="remaining(c) === 0 || isBooked(c.id)"
+          (click)="register(c); $event.stopPropagation()">
+          @if (isBooked(c.id)) { Inscrit } @else { S'inscrire }
         </button>
       </div>
     } @empty {
       <p class="empty">Aucune conférence enregistrée.</p>
     }
   </div>
+<app-conference-details
+  [c]="selectedConference()"
+  [isBooked]="selectedConference() ? isBooked(selectedConference()!.id) : false"
+  (participation)="participate($event)">
+</app-conference-details>
+<router-outlet></router-outlet>
 </section>

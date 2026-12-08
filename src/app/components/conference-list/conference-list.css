@@ -60,6 +60,13 @@ h2 {
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.conf.selected {
+  border-color: #93c5fd;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
 }
 
 .conf h3 {

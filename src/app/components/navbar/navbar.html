@@ -1,6 +1,16 @@
 <nav class="navbar">
-  @for(elt of links() ; track  elt.name ){
-    <a>{{elt.name}}</a>
-  }  
+  
+@for (elt of links(); track elt.name) {
+    <a routerLink="{{ elt.path }}">{{ elt.name }}</a>
+}
 
+  <span class="booking-pill">
+    Mes réservations <span class="badge">{{ bookedCount() }}</span>
+  </span>
+<!--
+  <a routerLink="/conference-list">Conférence</a>
+  <a routerLink="/profile-user">Profil</a>
+  <a routerLink="/friends-list">Amis</a>
+  <a routerLink="/notifications">Notifications</a>
+-->
 </nav>

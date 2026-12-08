@@ -1,42 +1,51 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe, UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterOutlet } from '@angular/router';
 import { Conference } from '../../models/conference';
+import { ConferenceDetails } from '../../conference-details/conference-details';
+import { ConferenceService } from '../../services/conference.service';
+import { BookingService } from '../../services/booking.service';
 
 @Component({
   selector: 'app-conference-list',
-  imports: [FormsModule, UpperCasePipe, DatePipe],
+  imports: [FormsModule, UpperCasePipe, DatePipe, ConferenceDetails, RouterOutlet],
   templateUrl: './conference-list.html',
   styleUrl: './conference-list.css',
 })
 export class ConferenceList {
- conferences = signal<Conference[]>([
-  { id: 1, title: 'Angular 21 Conference', description: 'Angular 21', date: new Date('2027-11-15'),
-    place: 'Tunis', maxParticipants: 100, nbParticipants: 75 },   // 25 places → vert
-  { id: 2, title: 'Signals Workshop', description: 'Signals', date: new Date('2027-11-30'),
-    place: 'Ariana', maxParticipants: 50, nbParticipants: 44 },   // 6 places → orange
-  { id: 3, title: 'Web Conference', description: 'Web', date: new Date('2027-11-20'),
-    place: 'Sousse', maxParticipants: 40, nbParticipants: 40 },   // 0 place → rouge
-]);
+  private readonly conferenceService = inject(ConferenceService);
+  private readonly bookingService = inject(BookingService);
+  private readonly router = inject(Router);
 
-  search = signal('');
+  readonly search = this.conferenceService.search;
+  readonly filtered = this.conferenceService.filteredConferences;
+  readonly selectedId = signal<number | null>(null);
 
-  filtered = computed(() =>
-    this.conferences().filter(c =>
-      new Date(c.date) > new Date() &&
-      c.title.toLowerCase().includes(this.search().toLowerCase())
-    )
+  readonly selectedConference = computed(
+    () => this.conferenceService.conferences().find((c) => c.id === this.selectedId()) ?? null
   );
 
   remaining(c: Conference): number {
-    return c.maxParticipants - c.nbParticipants;
+    return this.conferenceService.remaining(c);
+  }
+
+  isBooked(conferenceId: number): boolean {
+    return this.bookingService.isBooked(conferenceId);
   }
 
   register(c: Conference) {
-    if (this.remaining(c) > 0) {
-      this.conferences.update(list =>
-        list.map(x => x.id === c.id ? { ...x, nbParticipants: x.nbParticipants + 1 } : x)
-      );
+    if (this.bookingService.book(c)) {
+      this.router.navigate(['/inscription', c.id]);
     }
+  }
+
+  getconf(conf: Conference) {
+    this.selectedId.set(conf.id);
+  }
+
+  participate(conf: Conference) {
+    this.register(conf);
+    this.selectedId.set(null);
   }
 }
